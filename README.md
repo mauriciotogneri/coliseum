@@ -2,6 +2,8 @@
 
 A multiplayer dice game played in the browser. Players take turns throwing physically simulated dice into a shared bowl, and the last player still holding dice wins.
 
+Play it at [coliseum-game.web.app](https://coliseum-game.web.app).
+
 ## How to play
 
 - Everyone starts with six dice, or ten in a match played in groups of three. Run out of dice and you are out.
