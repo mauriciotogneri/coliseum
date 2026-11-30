@@ -278,11 +278,44 @@ function onPressAnywhere(event: PointerEvent): void {
   }
 }
 
+/**
+ * Loads the match screen, which the router keeps in a file of its own.
+ *
+ * Awaited before a match is created or a seat taken, so that a screen which
+ * cannot be fetched fails the press before anything is written, rather than
+ * after: a match left behind by a navigation that never arrived would be
+ * started again, or sat in with nobody at the seat.
+ * @returns Settles once the screen's file is in memory
+ */
+function loadMatchScreen(): Promise<unknown> {
+  return import('@/components/screens/match_screen.vue')
+}
+
+/**
+ * Fetches the match screen ahead of the press that goes to it, so that creating
+ * or joining a match does not wait on the download. Held until the page has
+ * finished loading, so it never competes with what draws the lobby. A failure
+ * is left alone here: the press asks again, and shows and reports its own.
+ */
+function fetchMatchScreen(): void {
+  loadMatchScreen().catch(() => {
+    // Reported by the press that needs it, not by this head start
+  })
+}
+
 onMounted(() => {
   playerName.value = rememberedName()
   playerColor.value = rememberedColor()
 
   window.addEventListener('pointerdown', onPressAnywhere)
+
+  if (document.readyState === 'complete') {
+    fetchMatchScreen()
+  } else {
+    window.addEventListener('load', fetchMatchScreen, {
+      once: true,
+    })
+  }
 
   // A player arriving from a match they turned out not to be in, with the code
   // carried over so they only have to say who they are
@@ -325,6 +358,7 @@ onBeforeUnmount(() => {
   stopWatchingMatches?.()
   stopWatchingPlayer?.()
   window.removeEventListener('pointerdown', onPressAnywhere)
+  window.removeEventListener('load', fetchMatchScreen)
 })
 
 function describe(reason: unknown): string {
@@ -394,6 +428,8 @@ async function runCreate(withBots: boolean): Promise<void> {
   remember(trimmedName.value, playerColor.value)
 
   try {
+    await loadMatchScreen()
+
     const bots = withBots
       ? createBots(playerCount.value - 1, trimmedName.value, playerColor.value)
       : []
@@ -461,6 +497,8 @@ async function takeSeat(match: string, method: JoinMethod): Promise<string> {
   remember(trimmedName.value, playerColor.value)
 
   try {
+    await loadMatchScreen()
+
     const outcome = await MatchClient.join(match, trimmedName.value, playerColor.value)
 
     // A match that waits for people never has a bot in it
@@ -1085,7 +1123,7 @@ function onPaste(): void {
     z-index: -1;
     height: max(107vh, 57.6vw);
     aspect-ratio: 1672 / 941;
-    background: url('@/assets/background.jpg') center / cover;
+    background: url('@/assets/background.webp') center / cover;
     transform: translate(-51%, -47%);
     pointer-events: none;
 }
@@ -1680,9 +1718,13 @@ function onPaste(): void {
     color: var(--bone);
 }
 
-.action--quiet:disabled {
+/* Not ready yet. Dimmed whole, like the lobby's other controls that cannot be
+   pressed: on the same well and rim either way, a change in its words alone
+   would barely show. Never while pressed and waiting, which stays lit */
+.action--quiet:disabled:not(.action--busy) {
     background: var(--well);
-    color: var(--bone-faint);
+    color: var(--bone-dim);
+    opacity: 0.45;
 }
 
 /* Pressed and waiting, rather than not yet ready. The surface sinks to the same

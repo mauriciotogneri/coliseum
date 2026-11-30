@@ -25,7 +25,7 @@
     --well: #120b06; /* Walnut deeper still, for a surface cut into that one */
 
     --bone-dim: rgb(243 236 224 / 62%);
-    --bone-faint: rgb(243 236 224 / 34%);
+    --bone-faint: rgb(243 236 224 / 52%); /* Clears 4.5:1 on the panel, the well and the ground, with a little to spare */
     --brass-edge: rgb(200 164 104 / 34%);
     --brass-glow: rgb(200 164 104 / 12%);
 

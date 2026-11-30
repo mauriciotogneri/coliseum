@@ -5,7 +5,6 @@
 import {createRouter, createWebHistory} from 'vue-router'
 import {trackScreen} from '@/analytics/analytics'
 import LobbyScreen from '@/components/screens/lobby_screen.vue'
-import MatchScreen from '@/components/screens/match_screen.vue'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -20,7 +19,12 @@ const router = createRouter({
       // route and the thing a player reads out to whoever is joining
       path: '/match/:code',
       name: 'match',
-      component: MatchScreen,
+
+      // A file of its own, because it carries the physics engine and the
+      // renderer, which are most of the app's weight and none of the lobby's.
+      // The lobby fetches it once the page has loaded, and waits on it before
+      // creating or joining a match.
+      component: () => import('@/components/screens/match_screen.vue'),
     },
   ],
 })

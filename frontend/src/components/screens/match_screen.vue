@@ -2607,7 +2607,7 @@ onBeforeUnmount(() => {
     z-index: -1;
     height: max(107vh, 57.6vw);
     aspect-ratio: 1672 / 941;
-    background: url('@/assets/background.jpg') center / cover;
+    background: url('@/assets/background.webp') center / cover;
     transform: translate(-51%, -47%);
     pointer-events: none;
 }
