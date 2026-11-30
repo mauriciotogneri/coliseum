@@ -1,0 +1,15 @@
+# Coliseum
+
+> Coliseum is a free multiplayer dice game that runs in the browser. Players take turns throwing physically simulated dice into a shared bowl, and the last player still holding dice wins.
+
+The game needs no account. A match takes 2 to 6 players, who join with a four-character code or from the lobby's list of open matches; a player can also play alone against bots. Dice are thrown by dragging, with a mouse or on a touch screen.
+
+## Play
+
+- [Coliseum](https://coliseum-game.web.app/): play the game in the browser
+
+## More games
+
+- [Tension Grid](https://tensiongrid.com): another game by the same developer
+- [Tension Tunnel](https://tensiontunnel.com): another game by the same developer
+- [Hextrategic](https://hextrategic.com): another game by the same developer
