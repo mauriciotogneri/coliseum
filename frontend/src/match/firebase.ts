@@ -1,5 +1,10 @@
 import {initializeApp} from 'firebase/app'
-import {getAuth, onAuthStateChanged, signInAnonymously} from 'firebase/auth'
+import {browserLocalPersistence,
+  browserSessionPersistence,
+  indexedDBLocalPersistence,
+  initializeAuth,
+  onAuthStateChanged,
+  signInAnonymously} from 'firebase/auth'
 import type {Unsubscribe} from 'firebase/auth'
 import {getFirestore} from 'firebase/firestore'
 
@@ -23,6 +28,17 @@ const firebaseConfig = {
 
 export const app = initializeApp(firebaseConfig)
 
+// Anonymous-only auth: omit the popup/redirect resolver that getAuth attaches,
+// so Safari and mobile browsers do not proactively load apis.google.com or the
+// cross-origin auth iframe under the site's CSP
+const auth = initializeAuth(app, {
+  persistence: [
+    indexedDBLocalPersistence,
+    browserLocalPersistence,
+    browserSessionPersistence,
+  ],
+})
+
 export const firestore = getFirestore(app)
 
 /**
@@ -36,7 +52,7 @@ export const firestore = getFirestore(app)
  * @returns The player's identifier, stable for as long as the browser keeps it
  */
 export async function currentPlayerId(): Promise<string> {
-  const credential = await signInAnonymously(getAuth(app))
+  const credential = await signInAnonymously(auth)
 
   return credential.user.uid
 }
@@ -55,7 +71,7 @@ export async function currentPlayerId(): Promise<string> {
  * @returns The call that stops the reporting
  */
 export function watchPlayerId(onChange: (playerId: string | null) => void): Unsubscribe {
-  return onAuthStateChanged(getAuth(app), (user) => {
+  return onAuthStateChanged(auth, (user) => {
     onChange(user?.uid ?? null)
   })
 }
